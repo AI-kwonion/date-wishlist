@@ -41,7 +41,7 @@
 ## 코드
 | 파일 | 내용 |
 |---|---|
-| `public/` | 데모 사이트 전부 (정적, 빌드 없음). Vercel이 이 폴더만 올린다 |
+| `public/` | 데모 사이트 전부 (정적, 빌드 없음). main에 올리면 Vercel이 이 폴더만 배포한다 |
 | `public/logic.js` | 거르기, 지도 핀, 앨범 묶기, 30일 지우기 같은 규칙 (화면과 분리) |
 | `public/demo-stub.js` | 데모용 가짜 런타임 (메모리 db, 그려 만든 사진) |
 | `artifact/index.html` | 실제로 쓰는 페이지 (Claude 아티팩트 런타임용). `public/index.html`은 이것에 가짜 런타임을 끼운 것 |
