@@ -3,7 +3,7 @@
 둘이 가고 싶은 곳과 하고 싶은 것을 한곳에 모으고, 다녀오면 사진과 각자의 별점·리뷰를 남기는 커플용 앱.
 실제로 둘이 쓰려고 기획부터 만들기, 점검까지 혼자 진행했다.
 
-**[데모 열기](https://ai-kwonion.github.io/date-wishlist/app/demo.html)** — 가짜 데이터로 돌아가는 화면. 고쳐도 저장되지 않는다.
+**Live: https://date-wishlist.vercel.app** — 가짜 데이터로 돌아가는 화면. 고쳐도 저장되지 않는다.
 
 | 마을 (목록) | 집 (다녀온 날) | 앨범 |
 |---|---|---|
@@ -41,14 +41,14 @@
 ## 코드
 | 파일 | 내용 |
 |---|---|
-| `app/index.html` | 화면 전부 (프레임워크 없음, Leaflet만) |
-| `app/logic.js` | 거르기, 지도 핀, 앨범 묶기, 30일 지우기 같은 규칙 (화면과 분리) |
-| `app/check.mjs` | `logic.js` 확인. `node app/check.mjs` → `ok` |
-| `app/demo-stub.js` | 데모용 가짜 런타임 (메모리 db, 그려 만든 사진) |
+| `public/` | 데모 사이트 전부 (정적, 빌드 없음). Vercel이 이 폴더만 올린다 |
+| `public/logic.js` | 거르기, 지도 핀, 앨범 묶기, 30일 지우기 같은 규칙 (화면과 분리) |
+| `public/demo-stub.js` | 데모용 가짜 런타임 (메모리 db, 그려 만든 사진) |
+| `artifact/index.html` | 실제로 쓰는 페이지 (Claude 아티팩트 런타임용). `public/index.html`은 이것에 가짜 런타임을 끼운 것 |
+| `check.mjs` | `logic.js` 확인. `node check.mjs` → `ok` |
 | `tools/build_*_geojson.py` | 지도 데이터 만들기 |
 
-원래는 Claude 아티팩트(비공개 페이지 + db + 사진 보관함 + 앱 안 Claude)에서 돈다. 이 저장소의 `demo.html`은 그 런타임을 가짜로 바꿔 끼운 것이다.
-로컬에서 보기: `cd app && python3 -m http.server 8000 --bind 127.0.0.1` → http://127.0.0.1:8000/demo.html
+원래는 Claude 아티팩트(비공개 페이지 + db + 사진 보관함 + 앱 안 Claude)에서 돈다. 로컬에서 보기: `cd public && python3 -m http.server 8000 --bind 127.0.0.1` → http://127.0.0.1:8000
 
 ## 데이터 출처
 - 서울 행정동 경계: 통계청 SGIS(공공누리 1유형), [vuski/admdongkor](https://github.com/vuski/admdongkor) CC BY 4.0

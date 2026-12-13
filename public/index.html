@@ -48,6 +48,9 @@ h2{margin:0;font-size:17px;font-weight:600}
 .trow b{font-weight:600;overflow-wrap:anywhere}
 .trow small{font-size:13px;color:var(--muted)}
 .visit .date{display:flex;justify-content:space-between;align-items:center}
+.visit .date label{position:relative;display:flex;align-items:center;gap:6px}
+.visit .date label input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px}
+.visit .date label svg{color:var(--muted)}
 .visit .date button{border:0;background:none;padding:4px 0 4px 12px;font-size:12px;color:var(--muted)}
 .pill{height:40px;padding:0 14px;border-radius:20px;background:var(--accent);color:#fff;font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px;white-space:nowrap}
 .amonth{display:flex;flex-direction:column;gap:10px}
@@ -290,6 +293,7 @@ import { filterItems, counts, areasOf, title, meta, newItem, personColor, isLink
 {
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, kids = []) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+const PENCIL = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>'; // static markup
 const HEART = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.1C.9 8.6 3 5 6.5 5c2 0 3.3 1 4.1 2.2h2.8C14.2 6 15.5 5 17.5 5 21 5 23.1 8.6 21.6 11.9 19.5 16.4 12 21 12 21z"/></svg>';
 
 let db = null, assets = null, sample = null, me = null, canWrite = true;
@@ -704,7 +708,16 @@ function visitCard(v) {
     const b = el('button', { className: 'attach', textContent: '사진 붙이기', onclick: () => { attachFor = v.id; $('h-file').click(); } });
     box.append(b);
   }
-  const date = el('div', { className: 'date' }, [el('span', { textContent: dayLabel(v.date) })]);
+  // Date: tap to change (native picker under a transparent date input; Safari has a real one, no text typing).
+  const dateLabel = !canWrite ? el('span', { textContent: dayLabel(v.date) }) : el('label', {}, [
+    el('span', { textContent: dayLabel(v.date) }), Object.assign(el('span', { ariaHidden: 'true' }), { innerHTML: PENCIL }),
+    el('input', { type: 'date', value: v.date, max: today(), ariaLabel: '날짜 바꾸기', onchange: (e) => {
+      const d = e.target.value;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || d > today() || d === v.date) { e.target.value = v.date; return; }
+      db.doc('visits/' + v.id).update({ date: d }).catch(() => status('저장하지 못했어요. 다시 해 주세요.'));
+    } }),
+  ]);
+  const date = el('div', { className: 'date' }, [dateLabel]);
   if (canWrite) date.append(el('button', { textContent: '지우기', onclick: () => softDelete('visits/' + v.id, dayLabel(v.date) + ' 다녀온 기록을 지울까요?') }));
   const body = el('div', { className: 'body' }, [date]);
   const people = [...users].sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));

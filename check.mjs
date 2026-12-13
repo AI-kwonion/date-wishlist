@@ -1,6 +1,6 @@
 // node app/check.mjs — fails loudly if the wishlist rules break.
 import assert from 'node:assert/strict';
-import { visible, filterItems, counts, areasOf, title, meta, newItem, personColor, isLink, PEOPLE_COLORS, attach, ga, dayLabel, today, ratingLine, newRating, applyCapture, capturePrompt, areaPlace, mapPins, daysLeft, trashList, purgeTargets, KEEP_DAYS, countryOf, countryPins, albumMonths } from './logic.js';
+import { visible, filterItems, counts, areasOf, title, meta, newItem, personColor, isLink, PEOPLE_COLORS, attach, ga, dayLabel, today, ratingLine, newRating, applyCapture, capturePrompt, areaPlace, mapPins, daysLeft, trashList, purgeTargets, KEEP_DAYS, countryOf, countryPins, albumMonths } from './public/logic.js';
 import { readFileSync } from 'node:fs';
 
 const raw = [
@@ -82,7 +82,7 @@ assert.deepEqual(applyCapture({ name: 7, area: '  ' }, A, { what: '' }), {});
 assert.ok(capturePrompt(A).includes('성수, 연남'));
 
 // Map: every name resolves to one 구 or to nothing; the real Seoul file is what the page loads.
-const geo = JSON.parse(readFileSync(new URL('./seoul.geojson', import.meta.url)));
+const geo = JSON.parse(readFileSync(new URL('./public/seoul.geojson', import.meta.url)));
 const dongs = geo.dongs;
 assert.equal(new Set(dongs.map((d) => d.g)).size, geo.features.length);
 for (const [a, g] of [['성수', '성동구'], ['연남', '마포구'], ['을지로', '중구'], ['한남', '용산구'], ['망원', '마포구'], ['홍대', '마포구'], ['가로수길', '강남구'], ['연남동', '마포구'], ['강남', '강남구'], ['송파구', '송파구']])
@@ -121,7 +121,7 @@ assert.ok(!pt.visits.some((v) => v.id === 'v3' || v.id === 'v1'));
 assert.ok(visible(TI).some((x) => x.id === 'd'));   // restored = deletedAt null
 
 // 해외: a country name (or a common nickname) finds its country; a Seoul 동네 never does.
-const world = JSON.parse(readFileSync(new URL('./world.geojson', import.meta.url))).features.map((f) => f.properties);
+const world = JSON.parse(readFileSync(new URL('./public/world.geojson', import.meta.url))).features.map((f) => f.properties);
 const WN = world.map((c) => c.k);
 for (const [a, k] of [['베트남', '베트남'], ['대만', '중화민국'], ['호주', '오스트레일리아'], ['싱가포르', '싱가포르'], ['홍콩', '홍콩'], ['괌', '괌'], ['사이판', '북마리아나 제도'], [' 일본 ', '일본']])
   assert.equal(countryOf(a, WN), k, a);
