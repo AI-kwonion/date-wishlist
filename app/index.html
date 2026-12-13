@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>데이트 위시리스트</title>
+<meta name="claude:search" content="Two people's shared wishlist of places to go and things to do. Each adds a line or a link, tags a neighborhood, food or activity, and indoor or outdoor, filters the list before a date, and afterwards logs visits with a photo, star ratings and a short review, browsed as a month-by-month photo album. A screenshot can fill in the name and neighborhood, and a simple Seoul district map (and a world map for trips abroad) shows the pins. Warm cream page with white two-column cards and one coral accent, like a small shared bucket list app.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#F7F3EC,#1E1B18);--card:light-dark(#fff,#2A2622);--ink:light-dark(oklch(0.3211 0 0),#F2EEE8);
+--muted:light-dark(oklch(0.44 0.02 264),#B9B1A6);--line:light-dark(#ECE5DA,#3A342E);--track:light-dark(#EFE8DD,#2F2A25);
+--dash:light-dark(#CFC4B4,#5A5148);--accent:#E25B45;--accent-ink:light-dark(#B8432F,#F08A78)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,-apple-system,'Apple SD Gothic Neo',sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+[hidden]{display:none!important}
+main>section{flex:1;display:flex;flex-direction:column}
+header{padding:28px 20px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-.02em}
+h2{margin:0;font-size:17px;font-weight:600}
+.round{width:44px;height:44px;border-radius:22px;border:0;display:flex;align-items:center;justify-content:center;flex:none}
+.round.accent{background:var(--accent);color:#fff}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--track);border-radius:12px;padding:4px;margin:0 20px}
+.seg button{height:40px;border:0;border-radius:9px;background:transparent;font-weight:500;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 3px hsl(0 0% 0%/.1)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;padding:10px 20px 0}
+.chip{height:34px;padding:0 14px;border-radius:17px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:500}
+.chip[aria-pressed=true]{border-color:transparent;background:var(--ink);color:var(--bg)}
+.chip.new{border-style:dashed;border-color:var(--dash);background:transparent;color:var(--muted)}
+.sep{width:1px;height:22px;background:var(--line);align-self:center}
+.grid{padding:16px 20px 32px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start}
+.card{background:var(--card);border-radius:16px;padding:14px;min-height:132px;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.card b{font-size:16px;font-weight:600;line-height:1.35;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card .row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)}
+.av{width:24px;height:24px;border-radius:12px;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;flex:none}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:40px 20px;text-align:center;color:var(--muted)}
+.big{height:54px;border-radius:14px;border:0;background:var(--accent);color:#fff;font-size:17px;font-weight:600;padding:0 28px;width:100%}
+.big:disabled{opacity:.5}
+.trashlink{display:block;margin:0 auto 32px;padding:8px 14px;font-size:13px;color:var(--muted);text-decoration:underline}
+.trow{background:var(--card);border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:12px}
+.trow div{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.trow b{font-weight:600;overflow-wrap:anywhere}
+.trow small{font-size:13px;color:var(--muted)}
+.visit .date{display:flex;justify-content:space-between;align-items:center}
+.visit .date button{border:0;background:none;padding:4px 0 4px 12px;font-size:12px;color:var(--muted)}
+.pill{height:40px;padding:0 14px;border-radius:20px;background:var(--accent);color:#fff;font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.amonth{display:flex;flex-direction:column;gap:10px}
+.amonth .mh{display:flex;align-items:baseline;gap:8px}
+.amonth .mh b{font-size:17px;font-weight:700}
+.amonth .mh span{font-size:13px;color:var(--muted)}
+.agrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.agrid a{aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--track)}
+.agrid img{width:100%;height:100%;object-fit:cover;display:block}
+.agrid a.np{background:var(--card);border:1px solid var(--line);box-sizing:border-box;padding:8px;display:flex;align-items:flex-end;font-size:12px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.ghost{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 18px;font-weight:500}
+.form{padding:8px 20px;display:flex;flex-direction:column;gap:22px;flex:1}
+.field{background:var(--card);border-radius:16px;padding:6px 16px;display:flex;flex-direction:column}
+.field label,.lbl{font-size:13px;color:var(--muted);padding-top:10px}
+.field input{height:48px;border:0;outline:0;background:transparent;font-size:16px}
+.field textarea{resize:none;font-family:inherit;line-height:1.5;border:0;outline:0;background:transparent;font-size:16px;padding:8px 0;color:inherit}
+.field .name{font-weight:600;font-size:17px}
+.field hr{border:0;border-top:1px solid var(--line);margin:0}
+.bottom{padding:16px 20px 32px}
+.note{margin:0 20px;padding:10px 14px;border-radius:12px;background:var(--track);font-size:14px;color:var(--muted)}
+
+.house{position:relative;background:var(--accent);color:#fff;border-radius:0 0 32px 32px;padding:28px 20px 24px;display:flex;flex-direction:column;gap:14px}
+.house .top{display:flex;justify-content:space-between}
+.house .round{background:rgb(255 255 255/.2);color:#fff}
+.house h1{font-size:28px;padding-right:56px;overflow-wrap:anywhere}
+.house .tags{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;font-weight:500;padding-right:56px}
+.house .tags .t{padding:4px 10px;border-radius:11px;background:rgb(255 255 255/.2);border:0;color:inherit;font:inherit}
+.house .tags a{text-decoration:underline}
+.house .tags .ask{padding:3px 9px;border-radius:11px;border:1.5px dashed rgb(255 255 255/.6);background:none;color:inherit;font:inherit}
+.heart{position:absolute;right:20px;bottom:24px;width:44px;height:44px;border-radius:22px;background:#fff;color:var(--accent);display:flex;align-items:center;justify-content:center}
+.visits{padding:20px 20px 0;display:flex;flex-direction:column;gap:12px}
+.visits .head{display:flex;justify-content:space-between;font-size:14px;font-weight:600;color:var(--muted)}
+.visit{background:var(--card);border-radius:16px;overflow:hidden}
+.visit img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
+.attach{width:100%;height:60px;border:0;border-bottom:1.5px dashed var(--dash);background:var(--track);color:var(--muted);font-size:14px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px}
+.visit .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px}
+.visit .date{font-size:13px;font-weight:600}
+.rrow{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:4px 8px;font-size:14px;padding:8px 0;border-top:1px solid var(--line)}
+.rrow .stars{color:var(--accent);letter-spacing:-1px;font-size:13px}
+.rrow .nt{grid-column:1/-1;line-height:1.5;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+.rrow .muted{color:var(--muted)}
+.rrow.mine{cursor:pointer}
+.rrow .hv{color:var(--accent);font-size:13px;justify-self:end}
+.pcard{position:relative;border-radius:16px;min-height:196px;overflow:hidden;background:var(--track) center/cover no-repeat;display:flex;flex-direction:column;justify-content:flex-end;padding:12px;color:#fff}
+.pcard::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,rgb(0 0 0/.55))}
+.pcard>*{position:relative}
+.pcard b{font-size:16px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.pcard small{font-size:12px;opacity:.95}
+.pcard.nophoto{background:var(--card);color:var(--ink);border:1.5px dashed var(--dash)}
+.pcard.nophoto::before{display:none}
+.pcard.nophoto small{color:var(--muted)}
+.pcard .hv{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:14px;background:#fff;color:var(--accent);display:flex;align-items:center;justify-content:center}
+.starbar{display:flex;gap:4px}
+.starbar button{width:44px;height:44px;border:0;background:transparent;font-size:30px;line-height:1;color:var(--dash);padding:0}
+.starbar button.on{color:var(--accent)}
+.photo-pick{height:140px;border-radius:16px;border:1.5px dashed var(--dash);background:var(--card);color:var(--muted);font-size:15px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px;overflow:hidden;padding:0;width:100%}
+.photo-pick img{width:100%;height:100%;object-fit:cover}
+.field input[type=date]{appearance:none;-webkit-appearance:none;text-align:start}
+
+.mapbox{margin:4px 12px 0;height:min(82vw,440px);border-radius:16px;background:transparent}
+.pin{background:none;border:0}
+.pin svg{display:block;filter:drop-shadow(0 1.5px 1.5px hsl(0 0% 0%/.25))}
+.pin text{font:700 10px Inter,-apple-system,sans-serif}
+.gu{background:none;border:0;color:var(--muted);font:500 10px Inter,-apple-system,sans-serif;white-space:nowrap;transform:translate(-50%,-50%);pointer-events:none}
+.mhead{display:flex;align-items:center;gap:8px;padding:14px 20px 0;font-size:15px}
+.mhead b{font-weight:700}
+.mhead span{color:var(--muted)}
+.mhead button{margin-left:auto;height:30px;padding:0 12px;border-radius:15px;border:1px solid var(--line);background:var(--card);font-size:13px;color:var(--muted)}
+.mnote{margin:8px 20px 0;font-size:12px;color:var(--muted)}
+#map.leaflet-container{font:inherit;background:transparent}
+.leaflet-control-attribution{font-size:8px;background:transparent!important;color:var(--muted)}
+.leaflet-control-attribution a{color:inherit}
+</style>
+</head>
+<body>
+<main>
+  <p class="note" id="status" hidden></p>
+
+  <section id="v-name" hidden>
+    <div class="center" style="color:var(--ink)">
+      <h1 style="font-size:24px">여기서<br>쓸 이름</h1>
+      <div class="field" style="width:100%;text-align:start">
+        <label for="nick">이름</label>
+        <input id="nick" maxlength="12" autocomplete="nickname">
+      </div>
+      <p id="partner" style="margin:0;color:var(--muted)" hidden></p>
+    </div>
+    <div class="bottom"><button class="big" id="nick-save" disabled>들어가기</button></div>
+  </section>
+
+  <section id="v-village" hidden>
+    <header>
+      <h1>데이트 위시리스트</h1>
+      <span style="display:flex;gap:8px">
+      <a class="round" href="#album" aria-label="앨범" style="background:var(--card)"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-9 8"/></svg></a>
+      <a class="round" href="#map" aria-label="지도로 보기" style="background:var(--card)"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg></a>
+      <a class="round accent" href="#add" aria-label="넣기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></a>
+      </span>
+    </header>
+    <div id="filters">
+      <div class="seg"><button id="t-wish" aria-pressed="true">Wish</button><button id="t-done" aria-pressed="false">Done</button></div>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="center" id="empty" hidden>
+      <a class="big" href="#add" style="display:flex;align-items:center;justify-content:center;width:auto">첫 집 넣기</a>
+    </div>
+    <div class="center" id="nomatch" hidden>
+      <span id="nomatch-text"></span>
+      <button class="ghost" id="clear">거르기 풀기</button>
+    </div>
+    <a class="trashlink" id="trashlink" href="#trash" hidden></a>
+  </section>
+  <section id="v-album" hidden>
+    <header>
+      <a class="round" href="#village" aria-label="마을로" style="background:var(--card)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+      <h2 style="flex:1;text-align:left;margin-left:4px">앨범</h2>
+      <a class="pill" href="#quick" id="a-plus"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>오늘 다녀온 곳</a>
+    </header>
+    <div id="a-list" style="padding:12px 20px 32px;display:flex;flex-direction:column;gap:24px"></div>
+    <div class="center" id="a-empty" hidden>
+      <svg width="96" height="96" viewBox="0 0 96 96" fill="none" stroke="#B5A998" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="22" width="68" height="52" rx="6"/><circle cx="36" cy="42" r="6"/><path d="M82 62L62 44 32 74"/></svg>
+      <a class="big" href="#quick" id="a-first" style="display:flex;align-items:center;justify-content:center;gap:8px;width:auto;padding:0 28px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>오늘 다녀온 곳</a>
+    </div>
+  </section>
+  <section id="v-trash" hidden>
+    <header>
+      <a class="round" href="#village" aria-label="마을로" style="background:var(--card)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+      <h2>지운 것</h2>
+      <span style="width:44px"></span>
+    </header>
+    <div id="t-list" style="padding:8px 20px 32px;display:flex;flex-direction:column;gap:10px"></div>
+    <div class="center" id="t-empty" hidden>지운 것이 없어요</div>
+  </section>
+
+  <section id="v-add" hidden>
+    <header>
+      <a href="#village" style="color:var(--muted);min-width:44px">취소</a>
+      <h2>넣기</h2>
+      <span style="min-width:44px"></span>
+    </header>
+    <div class="form">
+      <div class="field">
+        <label for="what">무엇</label>
+        <input id="what" autocomplete="off" enterkeyhint="done">
+        <div id="name-box" hidden>
+          <hr>
+          <label for="iname">이름은?</label>
+          <input id="iname" class="name" autocomplete="off">
+        </div>
+        <button class="chip new" id="cap" type="button" style="align-self:flex-start;margin:4px 0 12px;display:flex;align-items:center;gap:6px" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-9 8"/></svg><span id="cap-label">캡처로 채우기</span></button>
+        <input type="file" id="cap-file" accept="image/*" hidden>
+      </div>
+      <div>
+        <div class="lbl" style="padding:0 0 8px">동네</div>
+        <div class="chips" id="add-areas" style="padding:0"></div>
+        <div class="field" id="new-area-box" style="margin-top:10px" hidden>
+          <input id="new-area" maxlength="12" placeholder="새 동네" autocomplete="off">
+        </div>
+      </div>
+      <div>
+        <div class="lbl" style="padding:0 0 8px">음식 / 활동</div>
+        <div class="chips" id="add-kind" style="padding:0"></div>
+      </div>
+      <div>
+        <div class="lbl" style="padding:0 0 8px">실내 / 실외</div>
+        <div class="chips" id="add-inout" style="padding:0"></div>
+      </div>
+    </div>
+    <div class="bottom"><button class="big" id="save" disabled>저장</button></div>
+  </section>
+  <section id="v-house" hidden>
+    <div class="house">
+      <div class="top">
+        <a class="round" href="#village" aria-label="마을로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+        <button class="round" id="h-del" aria-label="이 집 지우기" style="color:#fff" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+      </div>
+      <h1 id="h-title"></h1>
+      <div class="tags" id="h-tags"></div>
+      <span class="heart" id="h-heart" aria-label="또 갈래" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.1C.9 8.6 3 5 6.5 5c2 0 3.3 1 4.1 2.2h2.8C14.2 6 15.5 5 17.5 5 21 5 23.1 8.6 21.6 11.9 19.5 16.4 12 21 12 21z"/></svg></span>
+    </div>
+    <div class="visits">
+      <div class="head" id="h-head" hidden><span>다녀온 날</span><span id="h-count"></span></div>
+      <div id="h-visits" style="display:flex;flex-direction:column;gap:12px"></div>
+    </div>
+    <div class="bottom" style="margin-top:auto"><a class="big" id="h-add" style="display:flex;align-items:center;justify-content:center;gap:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>다녀온 날 추가</a></div>
+    <input type="file" id="h-file" accept="image/*" hidden>
+  </section>
+
+  <section id="v-visit" hidden>
+    <header>
+      <a id="vf-cancel" style="color:var(--muted);min-width:44px">취소</a>
+      <h2 id="vf-title" style="text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></h2>
+      <span style="min-width:44px"></span>
+    </header>
+    <div class="form">
+      <div id="vf-new" style="display:flex;flex-direction:column;gap:12px" hidden>
+        <div class="field">
+          <label for="vf-name">어디</label>
+          <input id="vf-name" maxlength="60" autocomplete="off">
+        </div>
+        <div class="chips" id="vf-areas" style="padding:0"></div>
+        <div class="field" id="vf-newarea-box" hidden><input id="vf-newarea" maxlength="12" placeholder="새 동네 (해외는 나라 이름)" autocomplete="off"></div>
+        <div class="chips" id="vf-kind" style="padding:0"></div>
+      </div>
+      <div class="field" id="vf-date-box">
+        <label for="vf-date">날짜</label>
+        <input id="vf-date" type="date">
+      </div>
+      <button class="photo-pick" id="vf-photo" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-9 8"/></svg>사진 붙이기</button>
+      <input type="file" id="vf-file" accept="image/*" hidden>
+      <div>
+        <div class="lbl" style="padding:0 0 4px">내 평가</div>
+        <div class="starbar" id="vf-stars"></div>
+      </div>
+      <div class="field">
+        <label for="vf-note">리뷰</label>
+        <textarea id="vf-note" maxlength="500" rows="3"></textarea>
+      </div>
+      <div class="chips" style="padding:0"><button class="chip" id="vf-again" aria-pressed="false">♥ 또 갈래</button></div>
+    </div>
+    <div class="bottom"><button class="big" id="vf-save">저장</button></div>
+  </section>
+  <section id="v-map" hidden>
+    <header>
+      <a class="round" href="#village" aria-label="목록으로" style="background:var(--card)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+      <div class="seg" style="flex:1;margin:0 0 0 12px"><button id="m-wish" aria-pressed="true">Wish</button><button id="m-done" aria-pressed="false">Done</button></div>
+    </header>
+    <div class="chips" id="m-region" style="padding:0 20px 8px"></div>
+    <div id="map" class="mapbox"></div>
+    <div class="mhead"><b id="m-sel"></b><span id="m-count"></span><button id="m-clear" hidden>전체 보기</button></div>
+    <p class="mnote" id="m-note" hidden></p>
+    <div class="grid" id="m-grid"></div>
+  </section>
+</main>
+
+<script type="module">
+import { filterItems, counts, areasOf, title, meta, newItem, personColor, isLink, INOUT, KIND, attach, albumMonths, trashList, daysLeft, purgeTargets, ga, dayLabel, today, ratingLine, newRating, naverMap, capturePrompt, applyCapture, mapPins, areaPlace, countryOf, countryPins } from './logic.js';
+{
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, kids = []) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+const HEART = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.1C.9 8.6 3 5 6.5 5c2 0 3.3 1 4.1 2.2h2.8C14.2 6 15.5 5 17.5 5 21 5 23.1 8.6 21.6 11.9 19.5 16.4 12 21 12 21z"/></svg>';
+
+let db = null, assets = null, sample = null, me = null, canWrite = true;
+let rawItems = [], visits = [], ratings = {}, users = [], items = [];
+let usersReady = false, itemsReady = false, visitsReady = false, ratingsReady = false;
+const F_KEY = 'datewish.filter';
+let f = { tab: 'wish', area: null, inout: null, kind: null, again: false };
+try { f = { ...f, ...JSON.parse(localStorage.getItem(F_KEY) || '{}') }; } catch {}
+const saveF = () => { try { localStorage.setItem(F_KEY, JSON.stringify(f)); } catch {} };
+
+function status(text) { $('status').textContent = text || ''; $('status').hidden = !text; }
+const nick = (uid) => (users.find((u) => u.id === uid) || {}).nickname || '';
+const blob = (id) => '/_blob/' + encodeURIComponent(id);
+const typing = (sec) => document.activeElement && document.activeElement.closest('#' + sec) && /INPUT|TEXTAREA/.test(document.activeElement.tagName);
+
+// ---------- routing ----------
+const VIEWS = ['name', 'village', 'add', 'house', 'visit', 'map', 'trash', 'album'];
+function parse() {
+  const h = location.hash.slice(1) || 'village';
+  if (h === 'quick') return { v: 'visit', mode: 'quick', id: 'new' };
+  const m = h.match(/^(house|visit|rate)-([A-Za-z0-9_-]+)$/);
+  if (!m) return { v: h };
+  return m[1] === 'house' ? { v: 'house', id: m[2] } : { v: 'visit', mode: m[1], id: m[2] };
+}
+function route() {
+  const mine = users.find((u) => u.id === me);
+  let r = parse();
+  if (!VIEWS.includes(r.v)) r = { v: 'village' };
+  if (usersReady && me && !mine && canWrite) r = { v: 'name' };
+  if (r.v === 'name' && mine) r = { v: 'village' };
+  for (const s of VIEWS) $('v-' + s).hidden = s !== r.v;
+  if (r.v === 'name') renderName();
+  if (r.v === 'village') renderVillage();
+  if (r.v === 'add') renderAdd();
+  if (r.v === 'house') renderHouse(r.id);
+  if (r.v === 'visit') openVisitForm(r);
+  if (r.v === 'map') openMap();
+  if (r.v === 'trash') renderTrash();
+  if (r.v === 'album') renderAlbum();
+}
+addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
+function refresh() {
+  items = attach(rawItems, visits, ratings);
+  const r = parse();
+  if (r.v === 'village' || !location.hash) renderVillage();
+  else if (r.v === 'house') renderHouse(r.id);
+  else if (r.v === 'add' && !typing('v-add')) renderAdd();
+  else if (r.v === 'map') drawMap();
+  else if (r.v === 'trash') renderTrash();
+  else if (r.v === 'album') renderAlbum();
+}
+
+// ---------- 이름 정하기 ----------
+function renderName() {
+  const other = users.find((u) => u.id !== me && u.nickname);
+  $('partner').hidden = !other;
+  if (other) $('partner').textContent = ga(other.nickname) + ' 먼저 들어와 있어요';
+}
+$('nick').addEventListener('input', () => { $('nick-save').disabled = !$('nick').value.trim(); });
+$('nick-save').addEventListener('click', async () => {
+  const nickname = $('nick').value.trim();
+  if (!nickname) return;
+  $('nick-save').disabled = true;
+  try { await db.doc('users/' + me).set({ nickname, joinedAt: Date.now() }); location.hash = 'village'; route(); }
+  catch (e) { status('이름을 저장하지 못했어요. 다시 눌러 주세요.'); $('nick-save').disabled = false; }
+});
+
+// ---------- 마을 ----------
+function chip(label, pressed, onClick, cls = 'chip') {
+  const b = el('button', { className: cls, textContent: label, onclick: onClick });
+  b.setAttribute('aria-pressed', String(pressed));
+  return b;
+}
+function renderVillage() {
+  const c = counts(items);
+  $('t-wish').textContent = 'Wish ' + c.wish;
+  $('t-done').textContent = 'Done ' + c.done;
+  $('t-wish').setAttribute('aria-pressed', String(f.tab === 'wish'));
+  $('t-done').setAttribute('aria-pressed', String(f.tab === 'done'));
+
+  const areas = areasOf(items);
+  if (f.area && !areas.includes(f.area)) f.area = null;
+  const set = (k, v) => () => { f[k] = f[k] === v ? (k === 'again' ? false : null) : v; saveF(); renderVillage(); };
+  $('chips').replaceChildren(
+    ...areas.map((a) => chip(a, f.area === a, set('area', a))),
+    ...(areas.length ? [el('span', { className: 'sep' })] : []),
+    ...Object.entries(KIND).map(([k, l]) => chip(l, f.kind === k, set('kind', k))),
+    el('span', { className: 'sep' }),
+    ...Object.entries(INOUT).map(([k, l]) => chip(l, f.inout === k, set('inout', k))),
+    ...(f.tab === 'done' ? [el('span', { className: 'sep' }), chip('또 갈래만', f.again, set('again', true))] : []),
+  );
+
+  const list = filterItems(items, f);
+  const none = itemsReady && c.wish + c.done === 0;
+  $('filters').hidden = none;
+  $('empty').hidden = !none;
+  $('nomatch').hidden = none || !itemsReady || list.length > 0;
+  if (!$('nomatch').hidden) {
+    const parts = [f.area, KIND[f.kind], INOUT[f.inout], f.tab === 'done' && f.again ? '또 갈래' : ''].filter(Boolean).join(' · ');
+    $('nomatch-text').textContent = (parts ? parts + ' — ' : '') + '0곳';
+    $('clear').hidden = !parts;
+  }
+  $('grid').replaceChildren(...list.map(f.tab === 'done' ? doneCard : card));
+  const nTrash = trashList(rawItems, visits).length;
+  $('trashlink').hidden = !nTrash;
+  $('trashlink').textContent = '지운 것 ' + nTrash;
+}
+function card(it) {
+  const [bg, fg] = personColor(users, it.addedBy);
+  const n = nick(it.addedBy);
+  const av = el('span', { className: 'av', textContent: n.slice(0, 1) || '·', title: n });
+  av.style.background = bg; av.style.color = fg;
+  return el('a', { className: 'card', href: '#house-' + it.id }, [el('b', { textContent: title(it) }), el('div', { className: 'row' }, [el('span', { textContent: meta(it) }), av])]);
+}
+function doneCard(it) {
+  const last = it.visits[0];
+  const line = ratingLine(users, ratings, last.id) + (it.visits.length > 1 ? ' · ' + it.visits.length + '번' : '');
+  const a = el('a', { className: 'pcard' + (it.cover ? '' : ' nophoto'), href: '#house-' + it.id }, [el('b', { textContent: title(it) }), el('small', { textContent: line })]);
+  if (it.cover) a.style.backgroundImage = 'url("' + blob(it.cover) + '")';
+  if (it.again) { const h = el('span', { className: 'hv' }); h.innerHTML = HEART; a.append(h); }
+  return a;
+}
+$('t-wish').addEventListener('click', () => { f.tab = 'wish'; saveF(); renderVillage(); });
+$('t-done').addEventListener('click', () => { f.tab = 'done'; saveF(); renderVillage(); });
+$('clear').addEventListener('click', () => { f.area = null; f.inout = null; f.kind = null; f.again = false; saveF(); renderVillage(); });
+
+// ---------- 넣기 ----------
+let draft = { area: null, inout: null, kind: null, newArea: false };
+function renderAdd() {
+  const areas = areasOf(items);
+  $('add-areas').replaceChildren(
+    ...areas.map((a) => chip(a, draft.area === a && !draft.newArea, () => { draft.area = draft.area === a ? null : a; draft.newArea = false; renderAdd(); })),
+    chip('+ 새 동네', draft.newArea, () => { draft.newArea = !draft.newArea; draft.area = null; renderAdd(); if (draft.newArea) $('new-area').focus(); }, draft.newArea ? 'chip' : 'chip new'),
+  );
+  $('new-area-box').hidden = !draft.newArea;
+  $('add-kind').replaceChildren(...Object.entries(KIND).map(([k, l]) => chip(l, draft.kind === k, () => { draft.kind = draft.kind === k ? null : k; renderAdd(); })));
+  $('add-inout').replaceChildren(...Object.entries(INOUT).map(([k, l]) => chip(l, draft.inout === k, () => { draft.inout = draft.inout === k ? null : k; renderAdd(); })));
+  onWhat();
+}
+function onWhat() {
+  const v = $('what').value.trim();
+  $('name-box').hidden = !isLink(v);
+  $('save').disabled = !v || !canWrite;
+}
+$('what').addEventListener('input', onWhat);
+$('what').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('save').click(); } });
+$('save').addEventListener('click', async () => {
+  const doc = newItem({
+    text: $('what').value,
+    name: $('name-box').hidden ? '' : $('iname').value,
+    area: draft.newArea ? $('new-area').value : draft.area,
+    inout: draft.inout,
+    kind: draft.kind,
+  }, me, Date.now());
+  if (!doc) return;
+  $('save').disabled = true;
+  try {
+    await db.collection('items').add(doc);
+    $('what').value = ''; $('iname').value = ''; $('new-area').value = '';
+    draft = { area: null, inout: null, kind: null, newArea: false };
+    location.hash = 'village';
+  } catch (e) {
+    status(e && e.code === 'quota_exceeded' ? '저장 공간이 찼어요. Claude에게 정리를 부탁해 주세요.' : '저장하지 못했어요. 다시 눌러 주세요.');
+    $('save').disabled = false;
+  }
+});
+
+// ---------- 앨범 ----------
+function renderAlbum() {
+  const months = albumMonths(rawItems, visits);
+  $('a-empty').hidden = !itemsReady || months.length > 0;
+  $('a-plus').hidden = !canWrite || !months.length;
+  $('a-first').hidden = !canWrite;
+  $('a-list').replaceChildren(...months.map((g) => el('section', { className: 'amonth' }, [
+    el('div', { className: 'mh' }, [el('b', { textContent: g.label }), el('span', { textContent: g.n + '번' })]),
+    el('div', { className: 'agrid' }, g.tiles.map((t) => t.photoId
+      ? el('a', { href: '#house-' + t.itemId, title: t.title }, [el('img', { src: blob(t.photoId), alt: t.title, loading: 'lazy' })])
+      : el('a', { className: 'np', href: '#house-' + t.itemId, textContent: t.title }))),
+  ])));
+}
+
+// ---------- 지우기 (⑥) ----------
+async function softDelete(path, ask, then) {
+  if (!confirm(ask + '\n30일 동안 마을 아래 \'지운 것\'에서 되살릴 수 있어요.')) return;
+  try { await db.doc(path).update({ deletedAt: Date.now() }); if (then) location.hash = then; }
+  catch { status('지우지 못했어요. 다시 해 주세요.'); }
+}
+function renderTrash() {
+  const list = trashList(rawItems, visits), now = Date.now();
+  $('t-empty').hidden = list.length > 0;
+  $('t-list').replaceChildren(...list.map((t) => {
+    const name = t.item ? title(t.item) : '';
+    const nv = t.type === 'item' ? visits.filter((v) => v.itemId === t.id && !v.deletedAt).length : 0;
+    const what = t.type === 'item' ? '집' + (nv ? ' · 다녀온 날 ' + nv + '번 포함' : '') : '다녀온 날 · ' + dayLabel(t.visit.date);
+    const left = daysLeft(t.deletedAt, now);
+    const b = el('button', { className: 'ghost', textContent: '되살리기', style: 'flex:none', hidden: !canWrite, onclick: async () => {
+      b.disabled = true;
+      try { await db.doc((t.type === 'item' ? 'items/' : 'visits/') + t.id).update({ deletedAt: null }); }
+      catch { b.disabled = false; status('되살리지 못했어요. 다시 해 주세요.'); }
+    } });
+    return el('div', { className: 'trow' }, [el('div', {}, [el('b', { textContent: name }), el('small', { textContent: what + ' · ' + (left ? left + '일 뒤 사라져요' : '곧 사라져요') })]), b]);
+  }));
+}
+// After 30 days: whoever opens the page removes expired things for good (no scheduled jobs). Once per open,
+// only after items, visits and ratings came from the server, so nothing is judged on a stale cache.
+let purged = false;
+async function purgeOld() {
+  if (purged || !canWrite || !itemsReady || !visitsReady || !ratingsReady) return;
+  purged = true;
+  const t = purgeTargets(rawItems, visits, Date.now());
+  if (!t.items.length && !t.visits.length) return;
+  try {
+    for (const v of t.visits) {
+      if (v.photoId && assets) await assets.delete(v.photoId).catch(() => {});
+      await db.doc('visits/' + v.id).delete();
+    }
+    for (const id of t.items) await db.doc('items/' + id).delete();
+    const mine = { ...(ratings[me] || {}) };
+    if (t.visits.some((v) => v.id in mine)) { for (const v of t.visits) delete mine[v.id]; await db.doc('ratings/' + me).set(mine); }
+  } catch { purged = false; }
+}
+
+// ---------- 지도 (⑤) ----------
+// 국내 = one fixed view of Seoul's 25 구 (other regions later); 해외 = world countries, pinch to zoom.
+// No tiles (an artifact can't load remote images): both maps are our own files. Tap a 구/country or a pin
+// to list its items below the map.
+const SEOUL = [[37.413, 126.764], [37.715, 127.184]], WORLD = [[-55, -170], [75, 190]];
+let L = null, map = null, dongs = [], countries = [], countryNames = [], groups = {}, guLayer = null, ctLayer = null, pinLayer = null, sel = null, mapLoading = null;
+if (f.region !== 'world') f.region = 'kr';
+function loadMap() {
+  if (mapLoading) return mapLoading;
+  document.head.append(el('link', { rel: 'stylesheet', href: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css' }));
+  const js = new Promise((ok, no) => document.head.append(el('script', { src: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js', onload: ok, onerror: no })));
+  const get = (u) => fetch(u).then((r) => r.json());
+  mapLoading = Promise.all([js, get('./seoul.geojson'), get('./world.geojson')]).then(([, geo, wgeo]) => {
+    L = window.L;
+    dongs = geo.dongs;
+    countries = wgeo.features.map((x) => x.properties); countryNames = countries.map((c) => c.k);
+    const cs = getComputedStyle(document.documentElement), v = (n, d) => cs.getPropertyValue(n).trim() || d;
+    const base = { interactive: false, style: { color: v('--dash', '#D9CFC2'), weight: 1, fillColor: v('--card', '#fff'), fillOpacity: 1 } };
+    const tint = { style: { stroke: false, fillColor: v('--accent', '#E25B45'), fillOpacity: 0 } };
+    map = L.map('map', { zoomControl: false, zoomSnap: 0, scrollWheelZoom: false, boxZoom: false, keyboard: false, worldCopyJump: false });
+    map.fitBounds(SEOUL, { padding: [4, 4] }); // a view must exist before vector layers are added
+    // 국내
+    guLayer = L.geoJSON(geo, tint);
+    guLayer.on('click', (e) => { L.DomEvent.stopPropagation(e); const g = e.layer.feature.properties.g; sel = sel && sel.g === g ? null : { g }; drawMap(); });
+    const labels = [];
+    const gus = new Map();
+    for (const d of dongs) (gus.get(d.g) || gus.set(d.g, []).get(d.g)).push(d.c);
+    for (const [g, c2] of gus)
+      labels.push(L.marker([c2.reduce((a, x) => a + x[1], 0) / c2.length, c2.reduce((a, x) => a + x[0], 0) / c2.length], { interactive: false, keyboard: false, icon: L.divIcon({ className: 'gu', html: el('span', { textContent: g }), iconSize: null }) }));
+    groups.kr = L.layerGroup([L.geoJSON(geo, base), guLayer, L.polyline(geo.river, { interactive: false, color: '#BFDDEB', weight: 7, lineCap: 'round', lineJoin: 'round' }), ...labels]);
+    groups.kr.attribution = '경계: 통계청 SGIS(공공누리 1유형) · <a href="https://github.com/vuski/admdongkor">admdongkor</a> CC BY 4.0';
+    // 해외
+    ctLayer = L.geoJSON(wgeo, { ...tint, style: { ...tint.style, fillOpacity: 0 } });
+    ctLayer.on('click', (e) => { L.DomEvent.stopPropagation(e); const k = e.layer.feature.properties.k; sel = sel && sel.k === k ? null : { k }; drawMap(); });
+    groups.world = L.layerGroup([L.geoJSON(wgeo, { ...base, style: { ...base.style, weight: 0.6 } }), ctLayer]);
+    groups.world.attribution = '경계: Natural Earth';
+    pinLayer = L.layerGroup().addTo(map);
+    map.on('click', () => { if (sel) { sel = null; drawMap(); } });
+  });
+  return mapLoading;
+}
+function openMap() {
+  $('m-wish').setAttribute('aria-pressed', String(f.tab === 'wish'));
+  $('m-done').setAttribute('aria-pressed', String(f.tab === 'done'));
+  $('m-region').replaceChildren(chip('국내', f.region === 'kr', () => setRegion('kr')), chip('해외', f.region === 'world', () => setRegion('world')));
+  loadMap().then(() => {
+    const r = f.region, other = r === 'kr' ? 'world' : 'kr';
+    map.removeLayer(groups[other]); groups[r].addTo(map);
+    (r === 'world' ? ctLayer : guLayer).bringToFront(); // the tint sits above the white land, whatever order the group re-adds
+    map.attributionControl.setPrefix(groups[r].attribution); // one line, swapped (addAttribution counts repeats)
+    for (const h of ['dragging', 'touchZoom', 'doubleClickZoom']) map[h][r === 'world' ? 'enable' : 'disable']();
+    // Set zoom limits as plain options: setMaxZoom() starts an animated zoom that lands after fitBounds and undoes it.
+    map.options.minZoom = r === 'world' ? 0.5 : 0; map.options.maxZoom = r === 'world' ? 7 : 18;
+    map.setMaxBounds(null);
+    map.invalidateSize();
+    const pins = r === 'world' ? countryPins(filterItems(items, { tab: f.tab }), countries) : [];
+    const still = { animate: false };
+    if (r === 'kr') map.fitBounds(SEOUL, { padding: [4, 4], ...still });
+    else if (pins.length) map.fitBounds(pins.map((p) => [p.c[1], p.c[0]]), { padding: [50, 50], maxZoom: 4, ...still });
+    else map.fitBounds(WORLD, still);
+    if (r === 'world') map.setMaxBounds(WORLD);
+    drawMap();
+  }).catch((e) => { console.error(e); status('지도를 불러오지 못했어요. 다시 열어 주세요.'); });
+}
+function setRegion(r) { if (f.region === r) return; f.region = r; saveF(); sel = null; openMap(); }
+const PIN = (fill, dot, n) => '<svg width="24" height="32" viewBox="0 0 26 34" aria-hidden="true"><path d="M13 33C13 33 2 20.5 2 12.5a11 11 0 0 1 22 0C24 20.5 13 33 13 33z" fill="' + fill + '" stroke="#fff" stroke-width="2"/>'
+  + (n > 1 ? '<text x="13" y="16.3" text-anchor="middle" fill="' + dot + '">' + n + '</text>' : '<circle cx="13" cy="12.5" r="4.2" fill="' + dot + '"/>') + '</svg>';
+function addPin(latlng, list, on, title, onclick) {
+  const [bg, fg] = personColor(users, list[0].addedBy);
+  const icon = L.divIcon({ className: 'pin', html: PIN(on ? 'var(--accent)' : fg, on ? '#fff' : bg, list.length), iconSize: [24, 32], iconAnchor: [12, 32] });
+  const m = L.marker(latlng, { icon, title, zIndexOffset: on ? 1000 : 0 });
+  m.on('click', (e) => { L.DomEvent.stopPropagation(e); onclick(); });
+  pinLayer.addLayer(m);
+}
+function drawMap() {
+  if (!map || $('v-map').hidden) return;
+  const list = filterItems(items, { tab: f.tab });
+  pinLayer.clearLayers();
+  let shown, bits = [];
+  if (f.region === 'world') {
+    const pins = countryPins(list, countries), has = new Set(pins.map((p) => p.k));
+    ctLayer.setStyle((ft) => ({ fillOpacity: sel && sel.k === ft.properties.k ? 0.32 : has.has(ft.properties.k) ? 0.14 : 0 }));
+    for (const p of pins) { const on = sel && sel.k === p.k; addPin([p.c[1], p.c[0]], p.list, on, p.k, () => { sel = on ? null : { k: p.k }; drawMap(); }); }
+    shown = sel ? list.filter((it) => countryOf(it.area, countryNames) === sel.k) : pins.flatMap((p) => p.list);
+  } else {
+    const { pins, unknown } = mapPins(list, dongs);
+    const perGu = new Set(pins.map((p) => p.g));
+    guLayer.setStyle((ft) => ({ fillOpacity: sel && sel.g === ft.properties.g ? 0.32 : perGu.has(ft.properties.g) ? 0.12 : 0 }));
+    for (const p of pins) { const on = sel && sel.area === p.area; addPin([p.c[1], p.c[0]], p.list, on, p.area, () => { sel = on ? null : { area: p.area }; drawMap(); }); }
+    shown = !sel ? list.filter((it) => !countryOf(it.area, countryNames)) : sel.area ? list.filter((it) => it.area === sel.area) : list.filter((it) => areaPlace(it.area, dongs)?.g === sel.g);
+    const odd = unknown.filter((a) => !countryOf(a, countryNames)), noArea = list.filter((it) => !it.area).length;
+    bits = [odd.length ? '지도에 없는 동네: ' + odd.join(', ') : '', noArea ? '동네 없음 ' + noArea + '곳' : ''].filter(Boolean);
+  }
+  $('m-sel').textContent = sel ? sel.g || sel.area || sel.k : f.region === 'world' ? '해외 전체' : '국내 전체';
+  $('m-count').textContent = shown.length + '곳';
+  $('m-clear').hidden = !sel;
+  $('m-note').textContent = bits.join(' · ');
+  $('m-note').hidden = !!sel || !bits.length;
+  $('m-grid').replaceChildren(...shown.map(f.tab === 'done' ? doneCard : card));
+}
+$('m-clear').addEventListener('click', () => { sel = null; drawMap(); });
+$('m-wish').addEventListener('click', () => { f.tab = 'wish'; saveF(); openMap(); });
+$('m-done').addEventListener('click', () => { f.tab = 'done'; saveF(); openMap(); });
+
+// ---------- 캡처로 채우기 (④) ----------
+$('cap').addEventListener('click', () => $('cap-file').click());
+$('cap-file').addEventListener('change', async () => {
+  const file = $('cap-file').files[0]; $('cap-file').value = '';
+  if (!file || !sample) return;
+  const areas = areasOf(items);
+  $('cap').disabled = true; $('cap-label').textContent = '읽는 중…';
+  try {
+    const img = await shrink(file); // keep the upload small; the screenshot itself is never stored
+    const res = await sample.json(capturePrompt(areas), { images: img, modelTier: 'quick' });
+    const ch = applyCapture(res, areas, { what: $('what').value, iname: $('iname').value, area: draft.area || (draft.newArea && $('new-area').value), inout: draft.inout, kind: draft.kind });
+    if (ch.what) $('what').value = ch.what;
+    if (ch.iname) $('iname').value = ch.iname;
+    if (ch.area) { draft.area = ch.area; draft.newArea = false; }
+    if (ch.newArea) { draft.newArea = true; draft.area = null; $('new-area').value = ch.newAreaText; }
+    if (ch.inout) draft.inout = ch.inout;
+    if (ch.kind) draft.kind = ch.kind;
+    renderAdd();
+    if (!Object.keys(ch).length) status('캡처에서 이름을 못 찾았어요. 직접 넣어 주세요.');
+    else status('');
+  } catch (e) {
+    const code = e && e.code;
+    if (code === 'not_granted' || code === 'sampling_disabled' || code === 'images_unavailable' || code === 'not_declared') $('cap').hidden = true;
+    if (code !== 'cancelled') status(code === 'rate_limited' ? '잠시 뒤에 다시 해 주세요.' : code === 'not_granted' ? '' : '캡처를 못 읽었어요. 직접 넣어 주세요.');
+  } finally {
+    $('cap').disabled = false; $('cap-label').textContent = '캡처로 채우기';
+  }
+});
+
+// ---------- 사진 ----------
+// Longest side 1600px JPEG, so ~400 KB a photo (tech.md: 1 GiB quota).
+async function shrink(file) {
+  try {
+    const bmp = await createImageBitmap(file);
+    const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const c = el('canvas', { width: Math.round(bmp.width * k), height: Math.round(bmp.height * k) });
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    const out = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.85));
+    if (out) return out;
+  } catch {}
+  if (/^image\/(jpeg|png|webp|gif)$/.test(file.type)) return file;
+  throw new Error('decode');
+}
+async function uploadPhoto(file) {
+  const b = await shrink(file);
+  const r = await assets.upload(b);
+  return r.id;
+}
+function photoError(e) {
+  status(e && e.message === 'decode' ? '이 사진은 열 수 없어요. 다른 사진으로 해 주세요.'
+    : e && e.code === 'unsupported_type' ? e.message
+    : '사진을 올리지 못했어요. 다시 해 주세요.');
+}
+
+// ---------- 집 ----------
+let attachFor = null;
+function renderHouse(id) {
+  const it = items.find((x) => x.id === id);
+  if (!it) { $('h-title').textContent = itemsReady ? '없는 집이에요' : ''; $('h-tags').replaceChildren(); $('h-visits').replaceChildren(); $('h-head').hidden = true; $('h-add').hidden = itemsReady; return; }
+  $('h-title').textContent = title(it);
+  const tags = [];
+  // 동네 can be set or changed here (an item abroad takes its country: 베트남).
+  const setArea = () => { const v = prompt('동네 (해외는 나라 이름, 예: 베트남)', it.area || ''); if (v === null) return; db.doc('items/' + it.id).update({ area: v.trim().slice(0, 12) || null }).catch(() => status('저장하지 못했어요. 다시 해 주세요.')); };
+  if (it.area) tags.push(canWrite ? el('button', { className: 't', textContent: it.area, onclick: setArea }) : el('span', { className: 't', textContent: it.area }));
+  else if (canWrite) tags.push(el('button', { className: 't ask', textContent: '동네?', onclick: setArea }));
+  if (it.kind) tags.push(el('span', { className: 't', textContent: KIND[it.kind] }));
+  else if (canWrite) for (const [k, l] of Object.entries(KIND)) tags.push(el('button', { className: 't ask', textContent: l + '?', onclick: () => db.doc('items/' + it.id).update({ kind: k }).catch(() => status('저장하지 못했어요. 다시 해 주세요.')) }));
+  if (it.inout) tags.push(el('span', { className: 't', textContent: INOUT[it.inout] }));
+  if (nick(it.addedBy)) tags.push(el('span', { textContent: ga(nick(it.addedBy)) + ' 넣음' }));
+  if (it.url && isLink(it.url)) tags.push(el('a', { href: it.url, target: '_blank', rel: 'noopener', textContent: title({ url: it.url }) === it.url ? '링크' : title({ url: it.url }).replace(' 게시물', '') }));
+  tags.push(el('a', { href: naverMap(it.name || it.text), target: '_blank', rel: 'noopener', textContent: '지도' }));
+  $('h-tags').replaceChildren(...tags);
+  $('h-heart').hidden = !it.again;
+  $('h-head').hidden = !it.visits.length;
+  $('h-count').textContent = it.visits.length + '번';
+  $('h-visits').replaceChildren(...it.visits.map(visitCard));
+  $('h-add').hidden = !canWrite;
+  $('h-add').href = '#visit-' + it.id;
+  $('h-del').hidden = !canWrite;
+  $('h-del').onclick = () => softDelete('items/' + it.id, '이 집을 지울까요?', '#village');
+}
+function visitCard(v) {
+  const box = el('div', { className: 'visit' });
+  if (v.photoId) box.append(el('img', { src: blob(v.photoId), alt: '', loading: 'lazy' }));
+  else if (assets && canWrite) {
+    const b = el('button', { className: 'attach', textContent: '사진 붙이기', onclick: () => { attachFor = v.id; $('h-file').click(); } });
+    box.append(b);
+  }
+  const date = el('div', { className: 'date' }, [el('span', { textContent: dayLabel(v.date) })]);
+  if (canWrite) date.append(el('button', { textContent: '지우기', onclick: () => softDelete('visits/' + v.id, dayLabel(v.date) + ' 다녀온 기록을 지울까요?') }));
+  const body = el('div', { className: 'body' }, [date]);
+  const people = [...users].sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+  for (const u of people) {
+    const r = (ratings[u.id] || {})[v.id];
+    const isMe = u.id === me;
+    const row = el('div', { className: 'rrow' + (isMe && canWrite ? ' mine' : '') });
+    row.append(el('b', { textContent: u.nickname, style: 'font-weight:600' }));
+    if (r) {
+      row.append(el('span', { className: 'stars', textContent: r.stars ? '★'.repeat(r.stars) + '☆'.repeat(5 - r.stars) : '' }),
+);
+      const h = el('span', { className: 'hv' }); if (r.again) h.innerHTML = HEART; row.append(h);
+      if (r.note) row.append(el('span', { className: 'nt', textContent: r.note }));
+    } else {
+      row.append(el('span', { className: 'muted', textContent: isMe && canWrite ? '평가 남기기' : '아직 안 남김', style: 'grid-column:2/4' }));
+    }
+    if (isMe && canWrite) row.onclick = () => { location.hash = 'rate-' + v.id; };
+    body.append(row);
+  }
+  box.append(body);
+  return box;
+}
+$('h-file').addEventListener('change', async () => {
+  const file = $('h-file').files[0]; $('h-file').value = '';
+  if (!file || !attachFor) return;
+  status('사진을 올리는 중이에요…');
+  try { const id = await uploadPhoto(file); await db.doc('visits/' + attachFor).update({ photoId: id }); status(''); }
+  catch (e) { photoError(e); }
+});
+
+// ---------- 다녀옴 / 내 평가 ----------
+let form = null; // { mode, itemId, visitId, key, stars, again, file }
+function openVisitForm(r) {
+  const key = r.mode + '-' + r.id;
+  if (form && form.key === key) return;
+  const visit = r.mode === 'rate' ? visits.find((v) => v.id === r.id) : null;
+  if (r.mode === 'rate' && !visit) return; // visits not loaded yet; the next route() retries
+  const quick = r.mode === 'quick';
+  const itemId = visit ? visit.itemId : quick ? null : r.id;
+  const it = items.find((x) => x.id === itemId);
+  const mineR = visit ? (ratings[me] || {})[visit.id] : null;
+  form = { key, mode: r.mode, itemId, visitId: visit && visit.id, stars: (mineR && mineR.stars) || 0, again: !!(mineR && mineR.again), file: null, area: null, newArea: false, kind: null };
+  $('vf-title').textContent = quick ? '오늘 다녀온 곳' : r.mode === 'rate' ? '내 평가 · ' + (visit ? dayLabel(visit.date) : '') : '다녀옴 · ' + (it ? title(it) : '');
+  $('vf-cancel').href = quick ? '#album' : '#house-' + itemId;
+  $('vf-new').hidden = !quick;
+  if (quick) { $('vf-name').value = ''; $('vf-newarea').value = ''; drawQuickTags(); }
+  $('vf-date-box').hidden = r.mode === 'rate';
+  $('vf-date').value = today();
+  $('vf-photo').hidden = r.mode === 'rate' || !assets;
+  resetPhotoPick();
+  $('vf-note').value = (mineR && mineR.note) || '';
+  $('vf-save').disabled = !canWrite || quick;
+  drawStars(); drawAgain();
+}
+// 바로 남기기: where + 동네 + 음식/활동 on top of the visit form. Only the chips redraw; the inputs are built once.
+function drawQuickTags() {
+  const areas = areasOf(items);
+  $('vf-areas').replaceChildren(
+    ...areas.map((a) => chip(a, form.area === a && !form.newArea, () => { form.area = form.area === a ? null : a; form.newArea = false; drawQuickTags(); })),
+    chip('+ 새 동네', form.newArea, () => { form.newArea = !form.newArea; form.area = null; drawQuickTags(); if (form.newArea) $('vf-newarea').focus(); }, form.newArea ? 'chip' : 'chip new'),
+  );
+  $('vf-newarea-box').hidden = !form.newArea;
+  $('vf-kind').replaceChildren(...Object.entries(KIND).map(([k, l]) => chip(l, form.kind === k, () => { form.kind = form.kind === k ? null : k; drawQuickTags(); })));
+}
+$('vf-name').addEventListener('input', () => { if (form && form.mode === 'quick') $('vf-save').disabled = !canWrite || !$('vf-name').value.trim(); });
+function drawStars() {
+  $('vf-stars').replaceChildren(...[1, 2, 3, 4, 5].map((n) => el('button', {
+    className: n <= form.stars ? 'on' : '', textContent: '★', ariaLabel: n + '점',
+    onclick: () => { form.stars = form.stars === n ? 0 : n; drawStars(); },
+  })));
+}
+function drawAgain() { $('vf-again').setAttribute('aria-pressed', String(form.again)); }
+$('vf-again').addEventListener('click', () => { form.again = !form.again; drawAgain(); });
+const PICK = $('vf-photo').innerHTML; // static markup, no data in it
+function resetPhotoPick() {
+  const old = $('vf-photo').querySelector('img'); if (old) URL.revokeObjectURL(old.src);
+  $('vf-photo').innerHTML = PICK;
+}
+$('vf-photo').addEventListener('click', () => $('vf-file').click());
+$('vf-file').addEventListener('change', () => {
+  const file = $('vf-file').files[0]; $('vf-file').value = '';
+  if (!file) return;
+  form.file = file;
+  resetPhotoPick();
+  $('vf-photo').replaceChildren(el('img', { src: URL.createObjectURL(file), alt: '' }));
+});
+async function saveMyRating(visitId, r) {
+  const cur = { ...(ratings[me] || {}) };
+  if (r) cur[visitId] = r; else delete cur[visitId];
+  await db.doc('ratings/' + me).set(cur);
+}
+$('vf-save').addEventListener('click', async () => {
+  const r = newRating({ stars: form.stars, note: $('vf-note').value, again: form.again });
+  $('vf-save').disabled = true;
+  try {
+    let visitId = form.visitId;
+    if (form.mode === 'quick' && !form.itemId) {
+      const doc = newItem({ text: $('vf-name').value, area: form.newArea ? $('vf-newarea').value : form.area, kind: form.kind }, me, Date.now());
+      if (!doc) { $('vf-save').disabled = false; return; }
+      const ref = db.collection('items').doc();
+      await ref.set(doc);
+      form.itemId = ref.id; // a retry after a failed photo or visit reuses this item
+    }
+    if (form.mode === 'visit' || form.mode === 'quick') {
+      const date = $('vf-date').value || today();
+      const doc = { itemId: form.itemId, date, createdBy: me, createdAt: Date.now() };
+      if (form.file) { status('사진을 올리는 중이에요…'); doc.photoId = await uploadPhoto(form.file); }
+      const ref = db.collection('visits').doc();
+      await ref.set(doc);
+      visitId = ref.id;
+    }
+    if (r || (ratings[me] || {})[visitId]) await saveMyRating(visitId, r);
+    status('');
+    const back = form.mode === 'quick' ? '#album' : '#house-' + form.itemId;
+    form = null;
+    location.hash = back;
+  } catch (e) {
+    if (e && (e.message === 'decode' || e.code === 'unsupported_type')) photoError(e);
+    else status(e && e.code === 'quota_exceeded' ? '저장 공간이 찼어요. Claude에게 정리를 부탁해 주세요.' : '저장하지 못했어요. 다시 눌러 주세요.');
+    $('vf-save').disabled = false;
+  }
+});
+addEventListener('hashchange', () => { if (parse().v !== 'visit') form = null; });
+
+// ---------- start ----------
+route();
+(async () => {
+  const user = await claude.use('user');
+  db = await claude.use('db');
+  if (!db) { status('Claude에 로그인한 상태에서 열어 주세요.'); return; }
+  assets = await claude.use('assets');
+  sample = await claude.use('sample');
+  const lim = sample ? await sample.limits().catch(() => null) : null;
+  if (!(lim && lim.images)) sample = null;
+  $('cap').hidden = !sample || !canWrite;
+  me = user ? await user.id() : null;
+  if (!me || (await user.can('data.write')) === false) { canWrite = false; status('보기만 할 수 있어요.'); }
+
+  const timer = setTimeout(() => status('마을을 불러오지 못하고 있어요. 연결을 확인해 주세요.'), 10000);
+  const done = (snap) => { if (!snap.metadata.fromCache) { clearTimeout(timer); if (!$('status').textContent.startsWith('보기만') && !$('status').textContent.startsWith('사진')) status(''); } };
+  const fail = () => { clearTimeout(timer); status('마을을 불러오지 못했어요. 페이지를 다시 열어 주세요.'); };
+  const rows = (snap) => snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+
+  db.collection('users').onSnapshot((snap) => { users = rows(snap); if (!snap.metadata.fromCache) usersReady = true; done(snap); route(); }, fail);
+  db.collection('items').onSnapshot((snap) => { rawItems = rows(snap); if (!snap.metadata.fromCache) itemsReady = true; done(snap); refresh(); purgeOld(); }, fail);
+  db.collection('visits').onSnapshot((snap) => { visits = rows(snap); if (!snap.metadata.fromCache) visitsReady = true; done(snap); refresh(); purgeOld(); }, fail);
+  db.collection('ratings').onSnapshot((snap) => { ratings = Object.fromEntries(snap.docs.map((d) => [d.id, d.data()])); if (!snap.metadata.fromCache) ratingsReady = true; done(snap); refresh(); purgeOld(); }, fail);
+})();
+}
+</script>
+</body>
+</html>
